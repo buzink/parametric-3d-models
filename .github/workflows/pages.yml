@@ -30,7 +30,7 @@ jobs:
           key: web-vendor-${{ hashFiles('site.json', 'models/*/customizer.json') }}
           restore-keys: web-vendor-
       - run: node tools/build.mjs
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
