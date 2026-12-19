@@ -8,6 +8,10 @@ updates:
       interval: daily
     commit-message:
       prefix: "Update model"
+    # The models are our own repositories: open the pull request right after a push
+    # instead of waiting for Dependabot's default cooldown.
+    cooldown:
+      default-days: 0
   - package-ecosystem: github-actions
     directory: /
     schedule:
