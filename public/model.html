@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customize</title>
+  <link rel="stylesheet" href="css/app.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+  <script type="module" src="js/customizer.js"></script>
+</head>
+<body class="customizer">
+  <aside class="panel">
+    <header class="panel-head">
+      <a class="back" href="./">← All models</a>
+      <h1 id="model-title">Loading…</h1>
+      <p id="model-description" class="muted"></p>
+      <p id="model-source" class="source muted"></p>
+    </header>
+
+    <div class="panel-tools">
+      <div class="preset-row" hidden>
+        <span class="preset-label">Start from a preset</span>
+        <div id="presets" class="presets"></div>
+      </div>
+      <input id="search" type="search" autocomplete="off" placeholder="Search settings" aria-label="Search settings">
+      <div class="changed-row">
+        <span id="changed-count" class="muted">Default settings</span>
+        <button id="reset-all" type="button" class="link" disabled>Reset all</button>
+      </div>
+    </div>
+
+    <form id="form" class="form" onsubmit="return false"></form>
+
+    <label class="show-all">
+      <input id="show-all" type="checkbox" autocomplete="off"> Show settings that do not apply to the current choices
+    </label>
+
+    <footer class="actions">
+      <div class="primary-actions">
+        <button id="dl-stl" type="button" class="btn primary">Download STL</button>
+        <button id="dl-3mf" type="button" class="btn">3MF</button>
+      </div>
+      <div class="secondary-actions">
+        <button id="share" type="button" class="link">Copy share link</button>
+        <button id="dl-preset" type="button" class="link">Save settings for OpenSCAD</button>
+        <button id="dl-scad" type="button" class="link">Download .scad</button>
+      </div>
+    </footer>
+  </aside>
+
+  <main class="stage">
+    <div id="viewer" class="viewer"></div>
+    <div class="overlay top">
+      <div id="status" class="status" data-kind="busy"><span class="dot"></span><span id="status-text">Loading…</span></div>
+      <div class="overlay-right">
+        <span id="size" class="chip"></span>
+        <button id="fit" type="button" class="chip button" title="Fit the model in view">Fit view</button>
+      </div>
+    </div>
+    <details id="log-panel" class="log-panel">
+      <summary>OpenSCAD log <span id="log-count" class="badge warn" hidden></span></summary>
+      <pre id="log"></pre>
+    </details>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

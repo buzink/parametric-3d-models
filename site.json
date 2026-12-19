@@ -1,0 +1,10 @@
+{
+  "site": {
+    "title": "Parametric 3D models",
+    "description": "Customize OpenSCAD models in your browser and download a print-ready STL or 3MF."
+  },
+  "engine": {
+    "openscadWasm": "https://files.openscad.org/playground/OpenSCAD-2025.03.25.wasm24456-WebAssembly-web.zip",
+    "three": "0.170.0"
+  }
+}

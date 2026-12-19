@@ -1,0 +1,4 @@
+[submodule "models/multiboard-round-tray-parametric"]
+	path = models/multiboard-round-tray-parametric
+	url = https://github.com/buzink/multiboard-round-tray-parametric.git
+	branch = main

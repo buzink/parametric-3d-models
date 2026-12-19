@@ -1,0 +1,14 @@
+# Opens a pull request when a model repository (git submodule under models/)
+# has new commits on its tracked branch. Merging it deploys the site.
+version: 2
+updates:
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: daily
+    commit-message:
+      prefix: "Update model"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
