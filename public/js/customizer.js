@@ -209,6 +209,7 @@ async function main() {
 
   // ---- visibility rules from models.json ----
   function matches(rule) {
+    if (rule === false) return false; // always hidden (internal or debug settings)
     if (Array.isArray(rule)) return rule.some(matches);
     return Object.entries(rule).every(([name, cond]) => {
       const v = values[name];
@@ -218,7 +219,7 @@ async function main() {
     });
   }
   const rules = model.visibility ?? {};
-  const isVisible = (key) => showAll || !rules[key] || matches(rules[key]);
+  const isVisible = (key) => (showAll && rules[key] !== false) || rules[key] === undefined || matches(rules[key]);
 
   // ---- form ----
   const openGroups = new Set(model.openGroups ?? [params[0]?.group]);

@@ -2,3 +2,7 @@
 	path = models/multiboard-round-tray-parametric
 	url = https://github.com/buzink/multiboard-round-tray-parametric.git
 	branch = main
+[submodule "models/multiboard-bin-parametric"]
+	path = models/multiboard-bin-parametric
+	url = https://github.com/buzink/multiboard-bin-parametric.git
+	branch = main

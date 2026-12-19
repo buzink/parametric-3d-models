@@ -49,7 +49,7 @@ Needs Node 18+, git and `unzip`.
    - `scad`, `presets` and `image` are paths in the model repository. The `.scad` file must be self-contained apart from the libraries.
    - `presets` is an OpenSCAD Customizer parameter file. A preset only changes the parameters it lists, so give presets only the parameters they are about (size, bottom …) and leave choices such as the mounting system to the user.
    - `libraries` pins each library to the tag the model is tested with (BOSL2, BOSL and MCAD are known by name; otherwise give `{ "repo": "owner/name", "ref": "tag" }`).
-   - `visibility` hides settings that do not apply. A key is a parameter name or `group:<group name>`. A rule is an object of `parameter: [allowed values]` (all must match), `{ "not": [values] }`, or a list of such objects (any may match).
+   - `visibility` hides settings that do not apply. A key is a parameter name or `group:<group name>`. A rule is an object of `parameter: [allowed values]` (all must match), `{ "not": [values] }`, or a list of such objects (any may match). `false` always hides the setting, also with "show all" on (for debug or internal settings).
 2. Add the repository as a submodule that tracks its main branch:
 
    ```sh
