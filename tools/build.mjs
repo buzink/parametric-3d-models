@@ -169,7 +169,7 @@ function discoverModels() {
     const source = {
       repository: remote || null,
       commit: git(baseDir, 'rev-parse', 'HEAD') || null,
-      date: git(baseDir, 'log', '-1', '--format=%cs') || null,
+      date: git(baseDir, 'log', '-1', '--format=%cd', '--date=format:%Y-%m-%d %H:%M:%S') || null,
     };
     for (const model of JSON.parse(fs.readFileSync(file, 'utf8')).models ?? []) {
       if (!model.id || !model.scad) throw new Error(`models/${entry}/customizer.json: every model needs an id and a scad file`);
