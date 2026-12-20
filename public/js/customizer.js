@@ -119,8 +119,13 @@ function download(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 
+// The last path segment of a URL, without the ?v= version query.
+function fileName(url) {
+  return url.split('?')[0].split('/').pop();
+}
+
 async function main() {
-  const config = await fetch('models.json').then((r) => r.json());
+  const config = await fetch('models.json', { cache: 'no-cache' }).then((r) => r.json());
   const modelId = new URLSearchParams(location.search).get('m');
   const model = config.models.find((m) => m.id === modelId) ?? config.models[0];
   document.title = `${model.title} · ${config.site.title}`;
@@ -417,13 +422,13 @@ async function main() {
     download(build3MF(r.positions, { title: model.title }), `${fileBase()}.3mf`);
   });
   $('#dl-scad').addEventListener('click', () => {
-    download(new Blob([source], { type: 'text/plain' }), model.scad.split('/').pop());
+    download(new Blob([source], { type: 'text/plain' }), fileName(model.scad));
   });
   $('#dl-preset').addEventListener('click', () => {
     const set = Object.fromEntries(params.map((p) => [p.name, formatForUrl(p, values[p.name])]));
     const json = { fileFormatVersion: '1', parameterSets: { [`${model.title} (web)`]: set } };
     download(new Blob([JSON.stringify(json, null, 4)], { type: 'application/json' }),
-      model.scad.split('/').pop().replace(/\.scad$/, '.json'));
+      fileName(model.scad).replace(/\.scad$/, '.json'));
   });
   $('#share').addEventListener('click', async () => {
     updateUrl();

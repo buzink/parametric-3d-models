@@ -201,6 +201,14 @@ async function build() {
     }
     for (const key of ['scad', 'presets', 'image']) model[key] = copyModelFile(model, key);
     if (!isUrl(model.scad)) model.params = await exportParams(model, model.libraryFiles);
+    // GitHub Pages lets browsers cache every file for 10 minutes. The commit in
+    // the URL makes a new model version a new URL, so it is fetched at once.
+    const version = model.source.commit?.slice(0, 12);
+    if (version) {
+      for (const key of ['scad', 'presets', 'image', 'params']) {
+        if (model[key] && !isUrl(model[key])) model[key] += `?v=${version}`;
+      }
+    }
     delete model.baseDir;
     console.log(`  model ${model.id} (${model.source.repository ?? 'local'} @ ${model.source.commit?.slice(0, 7) ?? '?'})`);
   }

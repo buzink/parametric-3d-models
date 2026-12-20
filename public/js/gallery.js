@@ -1,6 +1,6 @@
 // Gallery page: one card per model in models.json.
 
-const config = await fetch('models.json').then((r) => r.json());
+const config = await fetch('models.json', { cache: 'no-cache' }).then((r) => r.json());
 document.title = config.site.title;
 document.getElementById('site-title').textContent = config.site.title;
 document.getElementById('site-description').textContent = config.site.description ?? '';
