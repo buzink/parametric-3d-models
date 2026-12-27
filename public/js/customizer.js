@@ -4,6 +4,10 @@
 
 import { Viewer } from './viewer.js';
 import { parseSTL, build3MF } from './mesh.js';
+import {
+  changedParams, formatForUrl, isVector, matchesRule, parseValue, presetValues as valuesOfPreset,
+  renderArgs, same, shareHash, userParams,
+} from './params.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const h = (tag, attrs = {}, ...children) => {
@@ -51,32 +55,6 @@ class Engine {
     });
   }
 }
-
-// ---------- Parameter values ----------
-
-const isVector = (p) => Array.isArray(p.initial);
-
-function parseValue(p, raw) {
-  if (raw === undefined || raw === null) return undefined;
-  if (isVector(p)) {
-    try { const v = typeof raw === 'string' ? JSON.parse(raw) : raw; return Array.isArray(v) ? v.map(Number) : undefined; } catch { return undefined; }
-  }
-  if (p.type === 'boolean') return raw === true || raw === 'true';
-  if (p.type === 'number') { const n = Number(raw); return Number.isFinite(n) ? n : undefined; }
-  return String(raw);
-}
-
-function formatForOpenSCAD(p, v) {
-  if (isVector(p)) return `[${v.join(',')}]`;
-  if (p.type === 'string') return JSON.stringify(v);
-  return String(v);
-}
-
-function formatForUrl(p, v) {
-  return isVector(p) ? JSON.stringify(v) : String(v);
-}
-
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // ---------- Page ----------
 
@@ -161,10 +139,7 @@ async function main() {
     }
     parameterSet = JSON.parse(new TextDecoder().decode(paramRun.output));
   }
-  let params = parameterSet.parameters;
-  // Parameters without a group are usually internal ones OpenSCAD exports without
-  // a comment; hide them when the model uses groups.
-  if (params.some((p) => p.group)) params = params.filter((p) => p.group);
+  const params = userParams(parameterSet.parameters);
   const byName = Object.fromEntries(params.map((p) => [p.name, p]));
   const defaults = Object.fromEntries(params.map((p) => [p.name, p.initial]));
 
@@ -185,14 +160,7 @@ async function main() {
 
   // A preset only sets its own parameters (for example size and bottom), so it
   // keeps choices it does not mention, such as the mounting system.
-  function presetValues(name) {
-    const out = {};
-    for (const [k, raw] of Object.entries(presets[name] ?? {})) {
-      const v = byName[k] ? parseValue(byName[k], raw) : undefined;
-      if (v !== undefined) out[k] = v;
-    }
-    return out;
-  }
+  const presetValues = (name) => valuesOfPreset(presets[name], params);
   const activePreset = () => Object.keys(presets).find((name) => {
     const pv = Object.entries(presetValues(name));
     return pv.length && pv.every(([k, v]) => same(values[k], v));
@@ -203,28 +171,16 @@ async function main() {
     changed();
   }
 
-  const changedNames = () => params.filter((p) => !same(values[p.name], defaults[p.name])).map((p) => p.name);
+  const changedNames = () => changedParams(params, values).map((p) => p.name);
 
   function updateUrl() {
-    const out = new URLSearchParams();
-    for (const name of changedNames()) out.set(name, formatForUrl(byName[name], values[name]));
-    const str = out.toString();
+    const str = shareHash(params, values);
     history.replaceState(null, '', `${location.pathname}${location.search}${str ? '#' + str : ''}`);
   }
 
   // ---- visibility rules from models.json ----
-  function matches(rule) {
-    if (rule === false) return false; // always hidden (internal or debug settings)
-    if (Array.isArray(rule)) return rule.some(matches);
-    return Object.entries(rule).every(([name, cond]) => {
-      const v = values[name];
-      if (Array.isArray(cond)) return cond.some((c) => same(c, v));
-      if (cond && Array.isArray(cond.not)) return !cond.not.some((c) => same(c, v));
-      return true;
-    });
-  }
   const rules = model.visibility ?? {};
-  const isVisible = (key) => (showAll && rules[key] !== false) || rules[key] === undefined || matches(rules[key]);
+  const isVisible = (key) => (showAll && rules[key] !== false) || rules[key] === undefined || matchesRule(rules[key], values);
 
   // ---- form ----
   const openGroups = new Set(model.openGroups ?? [params[0]?.group]);
@@ -369,8 +325,7 @@ async function main() {
     rendering = true;
     dirty = false;
     const key = valuesKey();
-    const args = ['--backend=manifold', '--export-format=binstl',
-      ...changedNames().map((n) => `-D${n}=${formatForOpenSCAD(byName[n], values[n])}`)];
+    const args = renderArgs(params, values);
     setStatus('busy', 'Rendering…');
     try {
       const result = await engine.run(source, args, '/out.stl');

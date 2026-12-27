@@ -9,11 +9,33 @@ OpenSCAD runs in the browser as WebAssembly, so the site is static and nothing i
 | Path | Contents |
 |---|---|
 | `public/` | The app: gallery (`index.html`), customizer (`model.html`), styles and scripts. |
+| `public/mcp/server.mjs` | MCP server for AI agents, see below. It loads `public/js/params.js` and `mesh.js` from the site, so keep their exports compatible with copies people already installed. |
 | `models/` | One git submodule per model repository. Each has a `customizer.json`. |
 | `site.json` | Site title and the pinned OpenSCAD WebAssembly build and three.js version. |
 | `tools/build.mjs` | Builds `_site/`: copies the app and the model files, downloads the engine and the OpenSCAD libraries each model needs (cached in `.cache/web/`), and reads each model's parameters with OpenSCAD. |
 | `.github/workflows/pages.yml` | Builds and deploys on every push to `main`. |
 | `.github/dependabot.yml` | Opens a pull request when a model repository has new commits. Merge it to publish the new version. |
+
+## Use with an AI agent (MCP)
+
+The site includes an MCP server, so an agent can look up the models and settings, render a 3MF or STL file, and make share links. It is one file that runs on your own computer (Node 18+, no packages); the models and OpenSCAD come from the site and are cached. New model versions arrive by themselves.
+
+```sh
+curl -fsSL --create-dirs -o ~/.parametric-3d-models/server.mjs https://buzink.github.io/parametric-3d-models/mcp/server.mjs
+claude mcp add --scope user parametric-3d-models -- node ~/.parametric-3d-models/server.mjs   # Claude Code
+codex mcp add parametric-3d-models -- node ~/.parametric-3d-models/server.mjs                 # Codex
+```
+
+Other clients: run `node` with the full path of `server.mjs` as a stdio server. Then ask, for example, "make a 120 × 80 mm bin for my SKÅDIS board".
+
+| Tool | Does |
+|---|---|
+| `list_models` | Lists the models. |
+| `get_model` | Lists a model's presets and settings. |
+| `render_model` | Saves a 3MF or STL (default folder `~/Downloads`) and reports the size and OpenSCAD warnings. |
+| `create_share_link` | Makes a customizer link with the given settings. |
+
+`PARAMETRIC_OUTPUT_DIR` changes the default folder. `PARAMETRIC_SITE_URL=http://localhost:8080` uses a local build.
 
 ## Run locally
 
